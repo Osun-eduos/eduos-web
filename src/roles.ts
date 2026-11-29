@@ -70,3 +70,8 @@ export const OVERALL = {
   POOR: { label: 'Poor', pill: 'p-bad' },
   CRITICAL: { label: 'Critical', pill: 'p-bad' },
 } as const;
+
+/** AI tools (see the API's /ai routes). */
+export const canAsk = (r: Role) => isOversight(r);
+export const canSeeEarlyWarning = (r: Role) => isOversight(r) || r === 'SCHOOL_ADMIN' || r === 'TEACHER';
+export const canSeeDeployment = (r: Role) => isMinistry(r) || r === 'LGA_OFFICER';

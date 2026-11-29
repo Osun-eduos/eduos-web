@@ -79,3 +79,36 @@ export function LineChart({ labels, lines, suffix = '', max, label }: { labels: 
     </div>
   );
 }
+
+/** Horizontal bars for a few labelled values, one bar per series; uses the dashboard's bar list styles. */
+export function BarChart({ labels, series, suffix = '', label }: { labels: string[]; series: { name: string; values: (number | null)[] }[]; suffix?: string; label: string }) {
+  const all = series.flatMap((s) => s.values).filter((v): v is number => v !== null);
+  if (!all.length) return null;
+  const top = suffix === '%' ? Math.max(100, ...all) : Math.max(...all) || 1;
+  const colors = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--muted)'];
+  return (
+    <div role="img" aria-label={label}>
+      {series.length > 1 && (
+        <p className="legend small">
+          {series.map((s, i) => <span key={s.name} style={{ marginRight: 12 }}><span aria-hidden="true" style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: colors[i], marginRight: 4 }} />{s.name}</span>)}
+        </p>
+      )}
+      <div className="barlist">
+        {labels.map((l, li) => (
+          <div key={l + li}>
+            {series.map((s, si) => {
+              const v = s.values[li];
+              return (
+                <div className="bl-row" key={s.name}>
+                  <span className="bl-name" title={l}>{si === 0 ? l : ''}</span>
+                  <span className="bl-track"><span className="bl-bar" style={{ display: 'block', width: `${v === null ? 0 : Math.max(0, (v / top) * 100)}%`, background: colors[si] }} /></span>
+                  <span className="bl-val">{v === null ? '–' : `${v.toLocaleString('en-NG')}${suffix}`}</span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

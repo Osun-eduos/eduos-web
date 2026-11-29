@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
+import { IntegrityPanel } from '../components/Integrity';
 import { ErrorAlert, formatDate, SheetPill } from '../components/ui';
 import type { MySubjects, ScoreSheet as Sheet } from '../types';
 
@@ -176,6 +177,7 @@ export function ScoreSheetPage() {
       )}
       <ErrorAlert error={error} />
       {msg && <div className="alert ok" style={{ marginBottom: 10 }}>{msg}</div>}
+      {sheet.id && sheet.status !== 'DRAFT' && (isAdmin || user?.role === 'TEACHER') && <IntegrityPanel sheetId={sheet.id} refresh={sheet.status} />}
 
       <div className="card">
         <div className="tbl">

@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { needsTwoStep, useAuth } from './auth';
 import { Layout } from './components/Layout';
-import { canSeeAccounts, canSeeActivity, canSeeAttendance, canSeeInspections, canSeeResults, canSeeSms, canSeeStaff, canSeeStudents, isOversight } from './roles';
+import { canAsk, canSeeDeployment, canSeeEarlyWarning, canSeeAccounts, canSeeActivity, canSeeAttendance, canSeeInspections, canSeeResults, canSeeSms, canSeeStaff, canSeeStudents, isOversight } from './roles';
 import { InspectionDetail, Inspections } from './pages/Inspections';
 import { Staff } from './pages/Staff';
 import { StaffRecord } from './pages/StaffRecord';
@@ -42,6 +42,9 @@ import { PopulationPage } from './pages/Population';
 import { StaffRegister } from './pages/StaffRegister';
 import { InspectionForm } from './pages/InspectionForm';
 import { Verify } from './pages/Verify';
+import { AskEduOS } from './pages/AskEduOS';
+import { EarlyWarning } from './pages/EarlyWarning';
+import { Deployment } from './pages/Deployment';
 import { Landing } from './pages/Landing';
 import { ExamRecords } from './pages/ExamRecords';
 import { MySchool } from './pages/SchoolDetail';
@@ -111,6 +114,9 @@ export function App() {
         <Route path="staff/register" element={<RequireAuth allow={isSchoolAdmin}><StaffRegister /></RequireAuth>} />
         <Route path="inspections/new" element={<RequireAuth allow={(r) => r === 'INSPECTOR' || r === 'LGA_OFFICER'}><InspectionForm /></RequireAuth>} />
         <Route path="my-school" element={<RequireAuth allow={isSchoolAdmin}><MySchool /></RequireAuth>} />
+        <Route path="ask" element={<RequireAuth allow={canAsk}><AskEduOS /></RequireAuth>} />
+        <Route path="early-warning" element={<RequireAuth allow={canSeeEarlyWarning}><EarlyWarning /></RequireAuth>} />
+        <Route path="deployment" element={<RequireAuth allow={canSeeDeployment}><Deployment /></RequireAuth>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
