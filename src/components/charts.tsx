@@ -1,4 +1,4 @@
-import { MouseEvent, ReactNode, useState } from 'react';
+import { MouseEvent, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 
 /** A tooltip that follows the pointer. */
 export function useTip() {
@@ -6,6 +6,24 @@ export function useTip() {
   const show = (body: ReactNode) => (e: MouseEvent) => setTip({ x: e.clientX + 14, y: e.clientY + 14, body });
   const el = tip && <div className="chart-tip" role="tooltip" style={{ left: Math.min(tip.x, window.innerWidth - 250), top: tip.y }}>{tip.body}</div>;
   return { show, hide: () => setTip(null), el };
+}
+
+/** The width of an element in CSS pixels, kept up to date as it resizes (a callback ref, so it also works when the element appears later). */
+function useWidth(fallback: number) {
+  const [width, setWidth] = useState(fallback);
+  const observer = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: HTMLDivElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el) return;
+    // Measure straight away (no flash of the wide default), then follow resizes.
+    setWidth(Math.round(el.getBoundingClientRect().width) || fallback);
+    if (typeof ResizeObserver === 'undefined') return;
+    observer.current = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width) || fallback));
+    observer.current.observe(el);
+  }, [fallback]);
+  useEffect(() => () => observer.current?.disconnect(), []);
+  return [ref, width] as const;
 }
 
 export interface Line {
@@ -24,16 +42,18 @@ export interface Line {
 export function LineChart({ labels, lines, suffix = '', max, label }: { labels: string[]; lines: Line[]; suffix?: string; max?: number; label: string }) {
   const tip = useTip();
   const [hover, setHover] = useState<number | null>(null);
+  // Drawn at the card's real width, so the labels stay readable in narrow cards and on phones.
+  const [box, measured] = useWidth(640);
   const all = lines.flatMap((l) => l.values).filter((v): v is number => v !== null);
   if (!all.length) return <p className="muted small">No figures for these terms yet.</p>;
   const top = max ?? Math.max(10, Math.ceil(Math.max(...all) / 10) * 10);
-  const W = 640, H = 220, pad = { l: 36, r: 110, t: 10, b: 28 };
+  const W = Math.max(260, measured), H = W < 480 ? 180 : 220, pad = { l: 36, r: Math.min(110, Math.round(W * 0.28)), t: 10, b: 28 };
   const x = (i: number) => pad.l + (labels.length === 1 ? (W - pad.l - pad.r) / 2 : (i * (W - pad.l - pad.r)) / (labels.length - 1));
   const y = (v: number) => pad.t + (H - pad.t - pad.b) * (1 - v / top);
   const fmt = (v: number | null) => (v === null ? '–' : `${v}${suffix}`);
   const step = labels.length > 1 ? x(1) - x(0) : W;
   return (
-    <div className="cols" onMouseLeave={() => { tip.hide(); setHover(null); }}>
+    <div className="cols" ref={box} onMouseLeave={() => { tip.hide(); setHover(null); }}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
         {[0, top / 2, top].map((g) => (
           <g key={g}>

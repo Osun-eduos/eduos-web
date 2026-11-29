@@ -9,14 +9,15 @@ import type { ClassArm, ClassResults, ResultsSummary, Term } from '../types';
 
 interface Submissions {
   term: { resultsDueOn: string | null; scoresClosed: boolean };
-  summary: { schools: number; released: number; percent: number | null; partlyReleased: number; awaitingApproval: number; withTeachers: number; notStarted: number; overdue: boolean };
+  summary: { schools: number; released: number; percent: number | null; partlyReleased: number; awaitingApproval: number; awaitingRelease: number; withTeachers: number; notStarted: number; overdue: boolean };
   schools: { id: string; name: string; code: string; lga: string; classes: number; released: number; sheets: { draft: number; submitted: number; approved: number }; status: SubmissionStatus; lastRelease: string | null }[];
 }
-type SubmissionStatus = 'RELEASED' | 'PARTLY_RELEASED' | 'AWAITING_APPROVAL' | 'WITH_TEACHERS' | 'NOT_STARTED';
+type SubmissionStatus = 'RELEASED' | 'PARTLY_RELEASED' | 'AWAITING_APPROVAL' | 'AWAITING_RELEASE' | 'WITH_TEACHERS' | 'NOT_STARTED';
 const SUBMISSION: Record<SubmissionStatus, [string, string]> = {
   RELEASED: ['p-good', 'Released'],
   PARTLY_RELEASED: ['p-ind', 'Part released'],
   AWAITING_APPROVAL: ['p-warn', 'Awaiting school approval'],
+  AWAITING_RELEASE: ['p-ind', 'Approved, not released'],
   WITH_TEACHERS: ['p-mut', 'With teachers'],
   NOT_STARTED: ['p-bad', 'Not started'],
 };

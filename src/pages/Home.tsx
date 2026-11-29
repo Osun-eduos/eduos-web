@@ -8,6 +8,17 @@ import { AttendancePill, ErrorAlert, formatDay, formatPhone, pct, SheetPill, tod
 import { ageFrom, isMinistry, isOversight, ROLE_LABEL } from '../roles';
 import type { AttendanceToday, MySubjects, ReportCardTerm, Role, StudentAttendance, StudentSummary } from '../types';
 
+const TITLES = /^(mr|mrs|ms|miss|dr|prof|chief|alhaji|alhaja|engr|pastor|rev|hon|barr|sir|lady|elder|deacon|deaconess|evang|otunba|oba|comrade)\.?$/i;
+/** "Mrs Abosede Akande" → "Mrs Akande"; "Bisi Adeyemi" → "Bisi". A title on its own never becomes the greeting. */
+function greetingName(fullName: string) {
+  const parts = fullName.trim().split(/\s+/);
+  if (parts.length > 1 && TITLES.test(parts[0])) {
+    const titles = parts.filter((w, i) => i < parts.length - 1 && TITLES.test(w));
+    return `${titles.join(' ')} ${parts[parts.length - 1]}`;
+  }
+  return parts[0];
+}
+
 interface Stats {
   accountsByRole: Record<Role, number>;
   schools: number | null;
@@ -296,7 +307,7 @@ export function Home() {
   }, [manages]);
 
   if (!user) return null;
-  const first = user.fullName.split(' ')[0];
+  const first = greetingName(user.fullName);
   const c = stats?.accountsByRole;
   const noSession = stats && !stats.session;
 

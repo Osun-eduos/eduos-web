@@ -8,6 +8,9 @@ export function Layout() {
   const { user, signOut } = useAuth();
   const location = useLocation();
   const [unread, setUnread] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // On phones the menu folds away; close it whenever the page changes.
+  useEffect(() => setMenuOpen(false), [location.pathname]);
   // The unread count refreshes every minute, on each page change, and when the inbox changes.
   useEffect(() => {
     if (!user) return;
@@ -24,12 +27,15 @@ export function Layout() {
   const r = user.role;
   return (
     <div className="shell">
-      <aside className="side">
+      <aside className={`side${menuOpen ? ' open' : ''}`}>
         <NavLink to="/" className="brand">
           <b>Osun EduOS</b>
           <span>Education Management &amp; Intelligence</span>
         </NavLink>
-        <nav className="nav" aria-label="Main">
+        <button type="button" className="menu-btn" aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>
+          {menuOpen ? 'Close menu' : 'Menu'}{!menuOpen && unread > 0 && <span className="badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}
+        </button>
+        <nav className="nav" id="main-nav" aria-label="Main">
           <NavLink to="/" end>
             Home
           </NavLink>

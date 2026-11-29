@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import { useAuth } from '../auth';
 import { ErrorAlert, formatDate } from '../components/ui';
 
 export interface InboxItem { id: string; kind: string; title: string; body: string; link: string | null; read: boolean; at: string }
@@ -12,6 +13,8 @@ export const inboxChanged = () => window.dispatchEvent(new Event('eduos:inbox'))
 /** Everything EduOS has told the signed-in person: absences, report cards, transfers and school notices. */
 export function Notifications() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const parent = user?.role === 'PARENT';
   const [items, setItems] = useState<InboxItem[]>([]);
   const [unread, setUnread] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +42,7 @@ export function Notifications() {
       <div className="head">
         <div>
           <h1>Notifications</h1>
-          <p>Absences, report cards, transfers and notices from your children's schools.</p>
+          <p>{parent ? "Absences, report cards, transfers and notices from your children's schools." : 'Notices and updates sent to you in EduOS.'}</p>
         </div>
         {unread > 0 && <button className="btn" onClick={readAll}>Mark all as read</button>}
       </div>
@@ -52,7 +55,7 @@ export function Notifications() {
             <span>{n.body}</span>
           </button>
         ))}
-        {!items.length && <p className="muted" style={{ padding: 16 }}>Nothing yet. You will see absences, report cards and school notices here.</p>}
+        {!items.length && <p className="muted" style={{ padding: 16 }}>{parent ? 'Nothing yet. You will see absences, report cards and school notices here.' : 'Nothing yet. Notices sent to you will appear here.'}</p>}
       </div>
     </>
   );
