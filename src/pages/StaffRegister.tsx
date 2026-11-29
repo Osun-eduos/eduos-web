@@ -111,7 +111,7 @@ export function StaffRegister() {
 
 /** Clock-in for a signed-in teacher or administrator with a staff record. */
 export function ClockIn() {
-  const [state, setState] = useState<{ linked: boolean; today: { status: Mark; clockedInAt: string | null } | null } | null>(null);
+  const [state, setState] = useState<{ linked: boolean; today: { status: Mark; clockedInAt: string | null } | null; noSchool?: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api<typeof state>('/staff-attendance/me').then(setState).catch(() => {});
@@ -121,7 +121,7 @@ export function ClockIn() {
     setError(null);
     try {
       const r = await api<{ status: Mark; clockedInAt: string | null }>('/staff-attendance/clock-in', { method: 'POST' });
-      setState({ linked: true, today: r });
+      setState({ linked: true, today: r, noSchool: null });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not clock in.');
     }
@@ -132,6 +132,8 @@ export function ClockIn() {
         <b>Today</b>
         {state.today ? (
           <span>You are marked <b>{MARKS.find((m) => m.key === state.today!.status)?.label.toLowerCase()}</b>{state.today.clockedInAt ? ` · clocked in ${formatDate(state.today.clockedInAt)}` : ''}.</span>
+        ) : state.noSchool ? (
+          <span className="muted">{state.noSchool} No clock-in needed.</span>
         ) : (
           <>
             <span className="muted">You have not clocked in yet.</span>

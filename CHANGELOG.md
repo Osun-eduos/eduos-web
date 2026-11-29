@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.10.2] - 2026-11-29
+
+### Fixed (visual audit, local run)
+- The greeting skips titles: "Good day, Mrs Akande" instead of "Good day, Mrs".
+- Bar lists in half-width cards (training hours, pass rate by school) drew 2-pixel bars; the label column no longer squeezes them.
+- Line charts in half-width cards (a parent's academic progress, average score by term) are drawn at the card's real width, so their labels are readable instead of about 5 px.
+- On phones the menu folds behind a Menu button instead of filling the top half of every page.
+- Early warning: the "Why" column keeps a readable width on the schools and pupils tables.
+- Activity log shows plain-English actions for everything (it showed codes such as "results.released").
+- Notifications page wording fits staff accounts (it spoke about "your children's schools" to everyone).
+- No Clock in button on weekends and public holidays; the card says there is no school today.
+- Results submission status has "Approved, not released" for schools whose scores are all approved but not yet released (they showed as "Awaiting school approval").
+
 ## [0.10.1] - 2026-11-29
 
 ### Fixed (accessibility audit, WCAG 2.1 AA)

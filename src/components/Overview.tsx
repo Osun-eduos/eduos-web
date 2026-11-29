@@ -17,7 +17,7 @@ interface Overview {
 }
 interface Submissions {
   term: { id: string; name: string; session: string; resultsDueOn: string | null; scoresClosed: boolean };
-  summary: { schools: number; released: number; percent: number | null; partlyReleased: number; awaitingApproval: number; withTeachers: number; notStarted: number; overdue: boolean };
+  summary: { schools: number; released: number; percent: number | null; partlyReleased: number; awaitingApproval: number; awaitingRelease?: number; withTeachers: number; notStarted: number; overdue: boolean };
   latest: { at: string; school: { id: string; name: string; lga: string }; class: string; students: number }[];
 }
 interface Insights { attendance: { staff: number; marked: number; present: number; late: number; presentRate: number | null; schools: number; schoolsMarked: number }; training: { targetHours: number; teachers: number; metTarget: number; averageHours: number | null } }
@@ -55,7 +55,7 @@ export function OverviewPanel({ lga }: { lga: string }) {
         <div className="card kpi">
           <div className="k">Awaiting school approval</div>
           <div className="v">{s?.awaitingApproval ?? '–'}</div>
-          <div className="small muted">{s ? `${s.withTeachers} with teachers · ${s.notStarted} not started · ${s.partlyReleased} part released` : ' '}</div>
+          <div className="small muted">{s ? `${s.awaitingRelease ? `${s.awaitingRelease} approved, not released · ` : ''}${s.withTeachers} with teachers · ${s.notStarted} not started · ${s.partlyReleased} part released` : ' '}</div>
         </div>
         <div className="card kpi">
           <div className="k">Staff present today</div>
