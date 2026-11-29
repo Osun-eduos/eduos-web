@@ -32,9 +32,9 @@ export function GuardianFields(props: {
   return (
     <>
       <div className="full tabs" role="tablist">
-        {props.allowNone && <button type="button" className={mode === 'none' ? 'on' : ''} onClick={() => props.setMode('none')}>Add later</button>}
-        <button type="button" className={mode === 'new' ? 'on' : ''} onClick={() => props.setMode('new')}>New parent account</button>
-        <button type="button" className={mode === 'existing' ? 'on' : ''} onClick={() => props.setMode('existing')} disabled={!parents.length}>
+        {props.allowNone && <button type="button" role="tab" aria-selected={mode === 'none'} className={mode === 'none' ? 'on' : ''} onClick={() => props.setMode('none')}>Add later</button>}
+        <button type="button" role="tab" aria-selected={mode === 'new'} className={mode === 'new' ? 'on' : ''} onClick={() => props.setMode('new')}>New parent account</button>
+        <button type="button" role="tab" aria-selected={mode === 'existing'} className={mode === 'existing' ? 'on' : ''} onClick={() => props.setMode('existing')} disabled={!parents.length}>
           Existing parent{parents.length ? ` (${parents.length})` : ''}
         </button>
       </div>

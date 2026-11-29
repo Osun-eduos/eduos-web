@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.1] - 2026-11-29
+
+### Fixed (accessibility audit, WCAG 2.1 AA)
+- Sidebar section headings use a solid colour instead of transparency, so they and the AI tag meet contrast in light and dark mode.
+- The amber "Watch" and "Pending inspection" labels are a shade darker (contrast 5.5:1, was 4.4:1).
+- Wide tables on the dashboard can be scrolled with the keyboard and have a visible focus ring.
+- The parent options on the enrolment form are marked up as proper tabs for screen readers.
+
 ## [0.9.2] - 2026-11-27
 
 ### Added
