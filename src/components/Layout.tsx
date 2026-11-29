@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
-import { canSeeAccounts, canSeeActivity, canSeeAttendance, canSeeInspections, canSeeSms, canSeeStaff, canSeeStudents, isOversight, ROLE_LABEL } from '../roles';
+import { canAsk, canSeeDeployment, canSeeEarlyWarning, canSeeAccounts, canSeeActivity, canSeeAttendance, canSeeInspections, canSeeSms, canSeeStaff, canSeeStudents, isOversight, ROLE_LABEL } from '../roles';
 
 export function Layout() {
   const { user, signOut } = useAuth();
@@ -36,6 +36,14 @@ export function Layout() {
           <NavLink to="/notifications">
             Notifications{unread > 0 && <span className="badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}
           </NavLink>
+          {canSeeEarlyWarning(r) && (
+            <>
+              <h3>Insights <span className="ai-tag">AI</span></h3>
+              {canAsk(r) && <NavLink to="/ask">Ask EduOS</NavLink>}
+              <NavLink to="/early-warning">Early warning</NavLink>
+              {canSeeDeployment(r) && <NavLink to="/deployment">Deployment advice</NavLink>}
+            </>
+          )}
           {isOversight(r) && (
             <>
               <h3>State</h3>

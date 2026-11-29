@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import { useAuth } from '../auth';
+import { PendingChecks } from '../components/Integrity';
 import { ErrorAlert, formatDate, formatDay, ordinal, pct, SheetPill } from '../components/ui';
 import { isOversight } from '../roles';
 import type { ClassArm, ClassResults, ResultsSummary, Term } from '../types';
@@ -188,6 +189,7 @@ export function Results() {
       <ErrorAlert error={error} />
       {note && <div className="alert ok" style={{ marginBottom: 12 }}>{note}</div>}
       {waitingAll > 0 && <p className="small muted" style={{ marginBottom: 8 }}>Waiting on you: {waitingNames.slice(0, 6).join(', ')}{waitingNames.length > 6 ? ` and ${waitingNames.length - 6} more` : ''}.</p>}
+      {user?.role === 'SCHOOL_ADMIN' && <PendingChecks refresh={reload} />}
       <div className="card">
         <div className="tbl"><table>
           <thead><tr><th>Class</th><th>Subjects approved</th><th>Waiting for you</th><th>Status</th><th /></tr></thead>
@@ -228,6 +230,8 @@ export function ClassResultsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [aiOn, setAiOn] = useState(false);
+  const [drafting, setDrafting] = useState<'teacher' | 'principal' | null>(null);
 
   const apply = useCallback((x: ClassResults) => {
     setR(x);
@@ -238,6 +242,10 @@ export function ClassResultsPage() {
   useEffect(() => {
     api<ClassResults>(`/results/class?classId=${classId}${termId ? `&termId=${termId}` : ''}`).then(apply).catch((e) => setError(e.message));
   }, [classId, termId, apply]);
+
+  useEffect(() => {
+    if (user?.role === 'SCHOOL_ADMIN' || user?.role === 'TEACHER') api<{ enabled: boolean }>('/ai/status').then((x) => setAiOn(x.enabled)).catch(() => setAiOn(false));
+  }, [user?.role]);
 
   async function run(fn: () => Promise<ClassResults>, done: string) {
     setBusy(true);
@@ -259,6 +267,34 @@ export function ClassResultsPage() {
     setRemarks((x) => ({ ...x, [id]: { ...x[id], [k]: v } }));
     setDirty(true);
   };
+  /** Asks the AI for draft remarks and puts them in the empty boxes (or every box if none are empty). Nothing is saved until "Save remarks". */
+  async function draftRemarks(kind: 'teacher' | 'principal') {
+    if (!r) return;
+    setDrafting(kind);
+    setError(null);
+    setMsg(null);
+    const field = kind === 'teacher' ? 'teacherRemark' : 'principalRemark';
+    try {
+      const res = await api<{ drafts: { studentId: string; text: string }[]; missing: number }>('/ai/remarks/draft', { method: 'POST', json: { classId, kind } });
+      const anyEmpty = r.students.some((s) => !remarks[s.id]?.[field]?.trim());
+      setRemarks((x) => {
+        const next = { ...x };
+        for (const d of res.drafts) {
+          if (!next[d.studentId]) continue;
+          if (anyEmpty && next[d.studentId][field].trim()) continue;
+          next[d.studentId] = { ...next[d.studentId], [field]: d.text };
+        }
+        return next;
+      });
+      setDirty(true);
+      setMsg(`AI drafted ${res.drafts.length} remark${res.drafts.length === 1 ? '' : 's'}${anyEmpty ? ' for the empty boxes' : ''}. Read and edit each one, then save the remarks.${res.missing ? ` ${res.missing} could not be drafted.` : ''}`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'The drafts could not be written.');
+    } finally {
+      setDrafting(null);
+    }
+  }
+
   const saveRemarks = () =>
     run(
       () => api<ClassResults>('/results/remarks', {
@@ -340,7 +376,13 @@ export function ClassResultsPage() {
       <div className="card mt">
         <div className="row between">
           <h2>Broadsheet{editRemarks ? ' and remarks' : ''}</h2>
-          {editRemarks && <button className="btn pri" disabled={busy || !dirty} onClick={saveRemarks}>Save remarks</button>}
+          {editRemarks && (
+            <span className="row">
+              {aiOn && r.canEditTeacherRemarks && <button className="btn sm" type="button" disabled={busy || !!drafting} onClick={() => draftRemarks('teacher')}>{drafting === 'teacher' ? 'Drafting…' : "Draft teacher's remarks"} <span className="ai-tag">AI</span></button>}
+              {aiOn && r.canEditPrincipalRemarks && <button className="btn sm" type="button" disabled={busy || !!drafting} onClick={() => draftRemarks('principal')}>{drafting === 'principal' ? 'Drafting…' : "Draft principal's remarks"} <span className="ai-tag">AI</span></button>}
+              <button className="btn pri" disabled={busy || !dirty} onClick={saveRemarks}>Save remarks</button>
+            </span>
+          )}
         </div>
         <div className="tbl mt"><table className="broadsheet">
           <thead>
