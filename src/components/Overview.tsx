@@ -129,7 +129,7 @@ export function OverviewPanel({ lga }: { lga: string }) {
           <h2>Schools needing support{o.schoolsNeedingSupportCount > o.schoolsNeedingSupport.length ? ` (top ${o.schoolsNeedingSupport.length} of ${o.schoolsNeedingSupportCount})` : ''}</h2>
           {!o.schoolsNeedingSupport.length && <p className="muted small">No school is below the support thresholds this session.</p>}
           {!!o.schoolsNeedingSupport.length && (
-            <div className="tbl">
+            <div className="tbl" tabIndex={0} role="region" aria-label="Schools needing support">
               <table>
                 <thead><tr><th>School</th><th>LGA</th><th className="num">Students</th><th className="num">Attendance</th><th className="num">Pass rate</th><th>Why</th></tr></thead>
                 <tbody>

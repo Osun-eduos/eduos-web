@@ -283,7 +283,7 @@ export function Dashboard() {
           {trends && trends.bySession.length > 1 && (
             <>
               <h2 className="mt">Trend by session</h2>
-              <div className="tbl">
+              <div className="tbl" tabIndex={0} role="region" aria-label="Trend by session">
                 <table>
                   <thead><tr><th>Session</th><th className="num">Students</th><th className="num">Girls %</th><th className="num">Pupils / teacher</th><th className="num">Attendance %</th><th className="num">Pass %</th></tr></thead>
                   <tbody>
@@ -301,7 +301,7 @@ export function Dashboard() {
       <div className="card mt">
         <h2>{data?.scope.level === 'lga' ? `Schools in ${data.scope.label}` : 'LGA comparison'}</h2>
         <p className="small muted" style={{ marginBottom: 8 }}>Click a column heading to sort. Shaded cells are more than 10% worse than the total. Teachers are counted as posted on {data?.staffAsOf ?? '…'}.</p>
-        <div className="tbl">
+        <div className="tbl" tabIndex={0} role="region" aria-label={data?.scope.level === 'lga' ? `Schools in ${data.scope.label}` : 'LGA comparison'}>
           <table>
             <thead>
               <tr>
